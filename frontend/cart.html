@@ -18,22 +18,23 @@
           <button class="btn btn-danger" id="clearBtn" type="button">Clear Cart</button>
         </div>
       </header>
-      <div class="card wide">
-      <div class="topbar">
-        <h1>Cart</h1>
-      </div>
-      <p class="muted">Update quantity before checkout.</p>
-      <ul id="cartList" class="list"></ul>
-      <div class="total-row">
-        <span>Total</span>
-        <strong id="cartTotal">$0.00</strong>
-      </div>
-      <button id="checkoutBtn" class="btn" type="button">Proceed to Checkout</button>
+      <div class="card wide commerce-panel cart-panel">
+        <div class="panel-head">
+          <h1>Your Cart</h1>
+          <p class="muted">Review your items and continue to checkout.</p>
+        </div>
+        <ul id="cartList" class="list list-elevated"></ul>
+        <div class="total-row total-row-elevated">
+          <span>Total</span>
+          <strong id="cartTotal">$0.00</strong>
+        </div>
+        <button id="checkoutBtn" class="btn checkout-cta" type="button">Proceed to Checkout</button>
       </div>
     </div>
 
     <script src="js/config.js"></script>
     <script src="js/auth.js"></script>
+    <script src="js/theme.js"></script>
     <script>
       if (!getToken()) {
         window.location.href = "login.html";
@@ -44,14 +45,14 @@
       const checkoutBtn = document.getElementById("checkoutBtn");
 
       document.getElementById("backBtn").addEventListener("click", () => {
-        window.location.href = "index.html";
+        navigateWithTransition("index.html");
       });
       document.getElementById("clearBtn").addEventListener("click", () => {
         localStorage.removeItem("cart");
         renderCart();
       });
       checkoutBtn.addEventListener("click", () => {
-        window.location.href = "checkout.html";
+        navigateWithTransition("checkout.html");
       });
 
       let stockMap = {};

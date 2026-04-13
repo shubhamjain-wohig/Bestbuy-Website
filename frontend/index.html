@@ -21,7 +21,15 @@
       </header>
       <div class="topbar">
         <h1>Featured Products</h1>
+        <p class="muted">Curated tech picks with secure checkout.</p>
       </div>
+      <section class="meet-greet">
+        <div>
+          <h3>Hey there, welcome to Best Buy 👋</h3>
+          <p>Great to have you here. Discover cool picks, add your favorites to cart, and enjoy a smooth shopping experience.</p>
+        </div>
+        <button class="btn btn-outline" type="button" id="startShoppingBtn">Start Shopping</button>
+      </section>
       <div class="catalog-controls">
         <input id="searchInput" type="text" placeholder="Search by name..." />
         <select id="categoryFilter">
@@ -41,6 +49,7 @@
 
     <script src="js/config.js"></script>
     <script src="js/auth.js"></script>
+    <script src="js/theme.js"></script>
     <script>
       if (!getToken()) {
         window.location.href = "login.html";
@@ -56,10 +65,13 @@
 
       document.getElementById("logoutBtn").addEventListener("click", logout);
       document.getElementById("cartBtn").addEventListener("click", () => {
-        window.location.href = "cart.html";
+        navigateWithTransition("cart.html");
       });
       document.getElementById("ordersBtn").addEventListener("click", () => {
         window.location.href = "orders.html";
+      });
+      document.getElementById("startShoppingBtn").addEventListener("click", () => {
+        document.getElementById("searchInput").focus();
       });
 
       function getCart() {

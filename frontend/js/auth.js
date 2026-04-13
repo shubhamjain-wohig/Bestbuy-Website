@@ -18,3 +18,10 @@ function logout() {
   localStorage.removeItem("role");
   window.location.href = "login.html";
 }
+
+function navigateWithTransition(url) {
+  document.body.classList.add("page-exit");
+  setTimeout(() => {
+    window.location.href = url;
+  }, 320);
+}

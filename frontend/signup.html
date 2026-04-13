@@ -7,31 +7,53 @@
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body class="auth-body">
-    <div class="card">
-      <h1>Create Account</h1>
-      <form id="signupForm">
-        <label for="name">Name</label>
-        <input type="text" id="name" name="name" required />
+    <div class="auth-layout">
+      <section class="auth-brand-panel">
+        <div class="auth-brand">
+          <span class="auth-brand-dot"></span>
+          <span>Best Buy</span>
+        </div>
+        <h2>Create your account</h2>
+        <p class="auth-copy">
+          Welcome to Best Buy. Create your account and start exploring amazing products.
+        </p>
+        <ul class="auth-points">
+          <li>Personalized shopping journey</li>
+          <li>Save products and buy anytime</li>
+          <li>Stay updated with your orders</li>
+        </ul>
+      </section>
 
-        <label for="email">Email</label>
-        <input type="email" id="email" name="email" required />
+      <section class="auth-form-panel">
+        <div class="card">
+          <h1>Sign up</h1>
+          <p class="auth-subtitle">Create your account to start shopping in seconds.</p>
+          <form id="signupForm">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" required />
 
-        <label for="password">Password</label>
-        <input type="password" id="password" name="password" required />
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required />
 
-        <label for="role">Role</label>
-        <select id="role" name="role" required>
-          <option value="user">User</option>
-          <option value="admin">Admin</option>
-        </select>
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required />
 
-        <p id="error" class="error"></p>
-        <button type="submit">Sign Up</button>
-      </form>
-      <p class="helper-link">Already have an account? <a href="login.html">Login</a></p>
+            <label for="role">Role</label>
+            <select id="role" name="role" required>
+              <option value="user">User</option>
+              <option value="admin">Admin</option>
+            </select>
+
+            <p id="error" class="error"></p>
+            <button type="submit">Create Account</button>
+          </form>
+          <p class="helper-link">Already have an account? <a href="login.html">Sign in</a></p>
+        </div>
+      </section>
     </div>
 
     <script src="js/config.js"></script>
+    <script src="js/theme.js"></script>
     <script>
       const form = document.getElementById("signupForm");
       const errorEl = document.getElementById("error");

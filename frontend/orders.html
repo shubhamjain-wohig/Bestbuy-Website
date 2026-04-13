@@ -15,24 +15,27 @@
         </div>
         <div class="actions">
           <button class="btn btn-outline" type="button" onclick="window.location.href='index.html'">Shop</button>
-          <button class="btn btn-outline" type="button" onclick="window.location.href='cart.html'">Cart</button>
+          <button class="btn btn-outline" type="button" onclick="navigateWithTransition('cart.html')">Cart</button>
         </div>
       </header>
-      <div class="chip-row">
-        <button type="button" class="chip active" data-filter="all">All</button>
-        <button type="button" class="chip" data-filter="paid">Paid</button>
-        <button type="button" class="chip" data-filter="pending">Pending</button>
-      </div>
-      <div class="card wide">
-      <h1>My Orders</h1>
-      <p id="successMsg" class="muted"></p>
-      <p id="error" class="error"></p>
-      <div id="ordersContainer"></div>
+      <div class="card wide commerce-panel orders-panel">
+        <div class="panel-head">
+          <h1>My Orders</h1>
+          <p id="successMsg" class="muted"></p>
+        </div>
+        <div class="chip-row orders-chip-row">
+          <button type="button" class="chip active" data-filter="all">All</button>
+          <button type="button" class="chip" data-filter="paid">Paid</button>
+          <button type="button" class="chip" data-filter="pending">Pending</button>
+        </div>
+        <p id="error" class="error"></p>
+        <div id="ordersContainer"></div>
       </div>
     </div>
 
     <script src="js/config.js"></script>
     <script src="js/auth.js"></script>
+    <script src="js/theme.js"></script>
     <script>
       if (!getToken()) {
         window.location.href = "login.html";
@@ -80,13 +83,13 @@
               .join("");
 
             return `
-              <div class="order-card">
-                <div class="total-row">
+              <div class="order-card order-card-elevated">
+                <div class="total-row meta-row">
                   <span>Order Date: ${formatDate(order.createdAt)}</span>
                   <span class="badge ${order.paymentStatus}">${order.paymentStatus}</span>
                 </div>
-                <ul class="list">${itemsHtml}</ul>
-                <div class="total-row">
+                <ul class="list list-elevated">${itemsHtml}</ul>
+                <div class="total-row total-row-elevated">
                   <span>Total</span>
                   <strong>$${Number(order.totalAmount).toFixed(2)}</strong>
                 </div>

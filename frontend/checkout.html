@@ -14,30 +14,33 @@
           <span>Best Buy</span>
         </div>
         <div class="actions">
-          <button class="btn btn-outline" type="button" onclick="window.location.href='cart.html'">Back to Cart</button>
+          <button class="btn btn-outline" type="button" onclick="navigateWithTransition('cart.html')">Back to Cart</button>
         </div>
       </header>
-      <div class="card wide">
-      <h1>Checkout</h1>
-      <p class="muted">Test card: 4242 4242 4242 4242 (any future date, any CVC).</p>
+      <div class="card wide commerce-panel checkout-panel">
+        <div class="panel-head">
+          <h1>Secure Checkout</h1>
+          <p class="muted">Test card: 4242 4242 4242 4242 (any future date, any CVC).</p>
+        </div>
 
-      <h2 class="section-title">Cart Summary</h2>
-      <ul id="cartList" class="list"></ul>
-      <div class="total-row">
-        <span>Total</span>
-        <span id="cartTotal">$0.00</span>
-      </div>
+        <h2 class="section-title">Order Summary</h2>
+        <ul id="cartList" class="list list-elevated"></ul>
+        <div class="total-row total-row-elevated">
+          <span>Total</span>
+          <span id="cartTotal">$0.00</span>
+        </div>
 
-      <h2 class="section-title">Card Details</h2>
-      <div id="card-element"></div>
-      <p id="error" class="error"></p>
-      <button id="payBtn" type="button">Pay Now</button>
+        <h2 class="section-title">Payment Details</h2>
+        <div id="card-element"></div>
+        <p id="error" class="error"></p>
+        <button id="payBtn" class="btn checkout-cta" type="button">Pay Now</button>
       </div>
     </div>
 
     <script src="https://js.stripe.com/v3/"></script>
     <script src="js/config.js"></script>
     <script src="js/auth.js"></script>
+    <script src="js/theme.js"></script>
     <script>
       if (!getToken()) {
         window.location.href = "login.html";
@@ -133,7 +136,19 @@
           }
 
           localStorage.removeItem("cart");
-          window.location.href = "orders.html?success=1";
+          const overlay = document.createElement("div");
+          overlay.className = "payment-success-overlay";
+          overlay.innerHTML = `
+            <div class="payment-success-card">
+              <div class="success-check">✓</div>
+              <h3>Payment Successful</h3>
+              <p>Your order has been placed. Redirecting to orders...</p>
+            </div>
+          `;
+          document.body.appendChild(overlay);
+          setTimeout(() => {
+            navigateWithTransition("orders.html?success=1");
+          }, 1200);
         } catch (error) {
           errorEl.textContent = error.message;
         }
