@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cart | Best Buy</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="site-shell">
+      <header class="site-header">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span>Best Buy</span>
+        </div>
+        <div class="actions">
+          <button class="btn btn-outline" id="backBtn" type="button">Continue Shopping</button>
+          <button class="btn btn-danger" id="clearBtn" type="button">Clear Cart</button>
+        </div>
+      </header>
+      <div class="card wide">
+      <div class="topbar">
+        <h1>Cart</h1>
+      </div>
+      <p class="muted">Update quantity before checkout.</p>
+      <ul id="cartList" class="list"></ul>
+      <div class="total-row">
+        <span>Total</span>
+        <strong id="cartTotal">$0.00</strong>
+      </div>
+      <button id="checkoutBtn" class="btn" type="button">Proceed to Checkout</button>
+      </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+      if (!getToken()) {
+        window.location.href = "login.html";
+      }
+
+      const cartList = document.getElementById("cartList");
+      const cartTotal = document.getElementById("cartTotal");
+      const checkoutBtn = document.getElementById("checkoutBtn");
+
+      document.getElementById("backBtn").addEventListener("click", () => {
+        window.location.href = "index.html";
+      });
+      document.getElementById("clearBtn").addEventListener("click", () => {
+        localStorage.removeItem("cart");
+        renderCart();
+      });
+      checkoutBtn.addEventListener("click", () => {
+        window.location.href = "checkout.html";
+      });
+
+      let stockMap = {};
+
+      async function refreshStocks() {
+        try {
+          const res = await fetch(`${window.API_BASE}/api/products`, {
+            cache: "no-store",
+          });
+          const data = await res.json();
+          if (!res.ok) return;
+          stockMap = data.reduce((acc, product) => {
+            acc[product._id] = Number(product.stock || 0);
+            return acc;
+          }, {});
+        } catch (error) {
+          stockMap = {};
+        }
+      }
+
+      function renderCart() {
+        const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+        if (!cart.length) {
+          cartList.innerHTML = "<li><span>Your cart is empty.</span></li>";
+          cartTotal.textContent = "$0.00";
+          checkoutBtn.disabled = true;
+          return;
+        }
+
+        let total = 0;
+        cartList.innerHTML = "";
+        cart.forEach((item) => {
+          const availableStock = stockMap[item.product];
+          const clampedQty =
+            typeof availableStock === "number"
+              ? Math.max(0, Math.min(Number(item.quantity), availableStock))
+              : Number(item.quantity);
+          item.quantity = clampedQty;
+
+          const subtotal = Number(item.price) * Number(item.quantity);
+          total += subtotal;
+          const li = document.createElement("li");
+          li.innerHTML = `
+            <div class="line-item">
+              <img class="thumb" src="${item.image || "https://placehold.co/100x100?text=No+Image"}" alt="${item.name}" onerror="this.src='https://placehold.co/100x100?text=No+Image'" />
+              <span>${item.name}</span>
+            </div>
+            <div class="line-actions">
+              <div class="qty-controls">
+                <button class="qty-btn" type="button" data-dec="${item.product}">-</button>
+                <span class="qty-value">${item.quantity}</span>
+                <button class="qty-btn" type="button" data-inc="${item.product}" ${
+                  typeof availableStock === "number" && item.quantity >= availableStock
+                    ? "disabled"
+                    : ""
+                }>+</button>
+              </div>
+              <button class="link-btn" type="button" data-remove="${item.product}">Remove</button>
+            </div>
+            <span>$${subtotal.toFixed(2)}</span>
+          `;
+          cartList.appendChild(li);
+        });
+        localStorage.setItem("cart", JSON.stringify(cart.filter((x) => x.quantity > 0)));
+        cartTotal.textContent = `$${total.toFixed(2)}`;
+        checkoutBtn.disabled = total <= 0;
+      }
+
+      cartList.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLButtonElement)) return;
+
+        const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+        const incId = target.dataset.inc;
+        const decId = target.dataset.dec;
+        const removeId = target.dataset.remove;
+
+        if (incId) {
+          const item = cart.find((x) => x.product === incId);
+          if (item) {
+            const stock = stockMap[item.product];
+            if (typeof stock !== "number" || item.quantity < stock) item.quantity += 1;
+          }
+        }
+
+        if (decId) {
+          const item = cart.find((x) => x.product === decId);
+          if (item) item.quantity = Math.max(1, item.quantity - 1);
+        }
+
+        let nextCart = cart;
+        if (removeId) {
+          nextCart = cart.filter((x) => x.product !== removeId);
+        }
+
+        localStorage.setItem("cart", JSON.stringify(nextCart));
+        renderCart();
+      });
+
+      (async () => {
+        await refreshStocks();
+        renderCart();
+      })();
+
+      window.addEventListener("focus", async () => {
+        await refreshStocks();
+        renderCart();
+      });
+      window.addEventListener("pageshow", async () => {
+        await refreshStocks();
+        renderCart();
+      });
+    </script>
+  </body>
+</html>

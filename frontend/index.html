@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Best Buy | Products</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="site-shell">
+      <header class="site-header">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span>Best Buy</span>
+        </div>
+        <div class="actions">
+          <button class="btn btn-outline" id="cartBtn" type="button">Cart <span id="cartCount" class="cart-badge">0</span></button>
+          <button class="btn btn-outline" id="ordersBtn" type="button">My Orders</button>
+          <button class="btn btn-danger" id="logoutBtn" type="button">Logout</button>
+        </div>
+      </header>
+      <div class="topbar">
+        <h1>Featured Products</h1>
+      </div>
+      <div class="catalog-controls">
+        <input id="searchInput" type="text" placeholder="Search by name..." />
+        <select id="categoryFilter">
+          <option value="all">All Categories</option>
+        </select>
+        <select id="sortBy">
+          <option value="default">Sort: Default</option>
+          <option value="priceAsc">Price: Low to High</option>
+          <option value="priceDesc">Price: High to Low</option>
+          <option value="nameAsc">Name: A to Z</option>
+        </select>
+      </div>
+      <p id="resultMeta" class="result-meta"></p>
+      <p id="error" class="error"></p>
+      <div id="productsGrid" class="products-grid"></div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+      if (!getToken()) {
+        window.location.href = "login.html";
+      }
+
+      const productsGrid = document.getElementById("productsGrid");
+      const errorEl = document.getElementById("error");
+      const resultMeta = document.getElementById("resultMeta");
+      const cartCount = document.getElementById("cartCount");
+      const searchInput = document.getElementById("searchInput");
+      const categoryFilter = document.getElementById("categoryFilter");
+      const sortBy = document.getElementById("sortBy");
+
+      document.getElementById("logoutBtn").addEventListener("click", logout);
+      document.getElementById("cartBtn").addEventListener("click", () => {
+        window.location.href = "cart.html";
+      });
+      document.getElementById("ordersBtn").addEventListener("click", () => {
+        window.location.href = "orders.html";
+      });
+
+      function getCart() {
+        return JSON.parse(localStorage.getItem("cart") || "[]");
+      }
+
+      function setCart(cart) {
+        localStorage.setItem("cart", JSON.stringify(cart));
+      }
+
+      function updateCartCount() {
+        const count = getCart().reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+        cartCount.textContent = count;
+      }
+
+      function showToast(message) {
+        let toast = document.getElementById("toast");
+        if (!toast) {
+          toast = document.createElement("div");
+          toast.id = "toast";
+          toast.className = "toast";
+          document.body.appendChild(toast);
+        }
+        toast.textContent = message;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 1400);
+      }
+
+      function addToCart(product) {
+        const cart = getCart();
+        const existing = cart.find((item) => item.product === product._id);
+        const currentQty = existing ? existing.quantity : 0;
+
+        if (currentQty + 1 > Number(product.stock || 0)) {
+          showToast("Not enough stock");
+          return;
+        }
+
+        if (existing) {
+          existing.quantity += 1;
+        } else {
+          cart.push({
+            product: product._id,
+            name: product.name,
+            price: product.price,
+            image: product.image,
+            quantity: 1,
+          });
+        }
+        setCart(cart);
+        updateCartCount();
+        showToast("Added to cart");
+      }
+
+      function renderProducts(products) {
+        if (!products.length) {
+          productsGrid.innerHTML = "<p class='muted'>No products found.</p>";
+          resultMeta.textContent = "0 products found";
+          return;
+        }
+        resultMeta.textContent = `${products.length} products found`;
+
+        productsGrid.innerHTML = products
+          .map(
+            (product) => `
+              <article class="product-card">
+                <div class="product-image-wrap">
+                  <img class="product-image" src="${product.image}" alt="${product.name}" onerror="this.src='https://placehold.co/600x450?text=No+Image'" />
+                </div>
+                <div class="product-content">
+                  <div class="total-row">
+                    <strong>${product.name}</strong>
+                    <span class="price">$${Number(product.price).toFixed(2)}</span>
+                  </div>
+                  <p class="muted">${product.category}</p>
+                  <p>${product.description}</p>
+                  <div class="total-row">
+                    <span>Stock: ${product.stock}</span>
+                    <button class="btn" data-add="${product._id}" ${
+                      Number(product.stock) <= 0 ? "disabled" : ""
+                    }>${Number(product.stock) <= 0 ? "Out of Stock" : "Add to Cart"}</button>
+                  </div>
+                </div>
+              </article>
+            `
+          )
+          .join("");
+      }
+
+      function populateCategories(products) {
+        const categories = Array.from(new Set(products.map((p) => p.category).filter(Boolean)));
+        categoryFilter.innerHTML = `<option value="all">All Categories</option>${categories
+          .map((category) => `<option value="${category}">${category}</option>`)
+          .join("")}`;
+      }
+
+      function applyFilters() {
+        const query = searchInput.value.trim().toLowerCase();
+        const category = categoryFilter.value;
+        const sort = sortBy.value;
+
+        let filtered = [...window.__products];
+        if (query) {
+          filtered = filtered.filter((p) => p.name.toLowerCase().includes(query));
+        }
+        if (category !== "all") {
+          filtered = filtered.filter((p) => p.category === category);
+        }
+
+        if (sort === "priceAsc") filtered.sort((a, b) => a.price - b.price);
+        if (sort === "priceDesc") filtered.sort((a, b) => b.price - a.price);
+        if (sort === "nameAsc") filtered.sort((a, b) => a.name.localeCompare(b.name));
+
+        renderProducts(filtered);
+      }
+
+      productsGrid.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLButtonElement)) return;
+        const productId = target.dataset.add;
+        if (!productId) return;
+
+        const product = window.__products.find((x) => x._id === productId);
+        if (product) addToCart(product);
+      });
+
+      async function loadProducts() {
+        errorEl.textContent = "";
+        try {
+          const res = await fetch(`${window.API_BASE}/api/products`, {
+            cache: "no-store",
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || "Failed to fetch products");
+          window.__products = data;
+          populateCategories(data);
+          applyFilters();
+        } catch (error) {
+          errorEl.textContent = error.message;
+        }
+      }
+
+      searchInput.addEventListener("input", applyFilters);
+      categoryFilter.addEventListener("change", applyFilters);
+      sortBy.addEventListener("change", applyFilters);
+      window.addEventListener("focus", loadProducts);
+      window.addEventListener("pageshow", loadProducts);
+
+      window.__products = [];
+      updateCartCount();
+      loadProducts();
+    </script>
+  </body>
+</html>

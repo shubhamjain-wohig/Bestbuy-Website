@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checkout | Best Buy</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="site-shell">
+      <header class="site-header">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span>Best Buy</span>
+        </div>
+        <div class="actions">
+          <button class="btn btn-outline" type="button" onclick="window.location.href='cart.html'">Back to Cart</button>
+        </div>
+      </header>
+      <div class="card wide">
+      <h1>Checkout</h1>
+      <p class="muted">Test card: 4242 4242 4242 4242 (any future date, any CVC).</p>
+
+      <h2 class="section-title">Cart Summary</h2>
+      <ul id="cartList" class="list"></ul>
+      <div class="total-row">
+        <span>Total</span>
+        <span id="cartTotal">$0.00</span>
+      </div>
+
+      <h2 class="section-title">Card Details</h2>
+      <div id="card-element"></div>
+      <p id="error" class="error"></p>
+      <button id="payBtn" type="button">Pay Now</button>
+      </div>
+    </div>
+
+    <script src="https://js.stripe.com/v3/"></script>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+      if (!getToken()) {
+        window.location.href = "login.html";
+      }
+
+      const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+      const cartList = document.getElementById("cartList");
+      const totalEl = document.getElementById("cartTotal");
+      const payBtn = document.getElementById("payBtn");
+      const errorEl = document.getElementById("error");
+
+      const stripe = Stripe(window.STRIPE_PK);
+      const elements = stripe.elements();
+      const cardElement = elements.create("card");
+      cardElement.mount("#card-element");
+
+      function renderCart() {
+        if (!cart.length) {
+          cartList.innerHTML = "<li><span>Your cart is empty.</span></li>";
+          payBtn.disabled = true;
+          return 0;
+        }
+
+        let total = 0;
+        cartList.innerHTML = "";
+
+        cart.forEach((item) => {
+          const price = Number(item.price || 0);
+          const qty = Number(item.quantity || 1);
+          total += price * qty;
+
+          const li = document.createElement("li");
+          li.innerHTML = `
+            <div class="line-item">
+              <img class="thumb" src="${item.image || "https://placehold.co/100x100?text=No+Image"}" alt="${item.name || "Product"}" onerror="this.src='https://placehold.co/100x100?text=No+Image'" />
+              <span>${item.name || "Product"} x ${qty}</span>
+            </div>
+            <strong>$${(price * qty).toFixed(2)}</strong>
+          `;
+          cartList.appendChild(li);
+        });
+
+        return total;
+      }
+
+      const total = renderCart();
+      totalEl.textContent = `$${total.toFixed(2)}`;
+
+      payBtn.addEventListener("click", async () => {
+        errorEl.textContent = "";
+        if (!cart.length) return;
+
+        try {
+          const createRes = await fetch(`${window.API_BASE}/api/orders/create`, {
+            method: "POST",
+            headers: authHeaders(),
+            body: JSON.stringify({
+              items: cart.map((item) => ({
+                product: item.product || item._id || item.id,
+                quantity: item.quantity || 1,
+                price: item.price,
+              })),
+            }),
+          });
+
+          const createData = await createRes.json();
+          if (!createRes.ok) {
+            throw new Error(createData.message || "Unable to create order");
+          }
+
+          const paymentResult = await stripe.confirmCardPayment(
+            createData.clientSecret,
+            { payment_method: { card: cardElement } }
+          );
+
+          if (paymentResult.error) {
+            throw new Error(paymentResult.error.message || "Payment failed");
+          }
+
+          if (paymentResult.paymentIntent.status !== "succeeded") {
+            throw new Error("Payment not completed");
+          }
+
+          const confirmRes = await fetch(`${window.API_BASE}/api/orders/confirm`, {
+            method: "POST",
+            headers: authHeaders(),
+            body: JSON.stringify({ stripePaymentId: createData.stripePaymentId }),
+          });
+
+          const confirmData = await confirmRes.json();
+          if (!confirmRes.ok) {
+            throw new Error(confirmData.message || "Unable to confirm order");
+          }
+
+          localStorage.removeItem("cart");
+          window.location.href = "orders.html?success=1";
+        } catch (error) {
+          errorEl.textContent = error.message;
+        }
+      });
+    </script>
+  </body>
+</html>

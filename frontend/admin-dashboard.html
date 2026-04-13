@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard | Best Buy</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body class="admin-body">
+    <div class="admin-layout">
+      <aside class="sidebar">
+        <h2>Best Buy Admin</h2>
+        <button class="nav-link active" data-view="dashboardView">Dashboard</button>
+        <button class="nav-link" data-view="productsView">Products</button>
+        <button class="nav-link" data-view="ordersView">Orders</button>
+        <button class="nav-link" id="logoutBtn">Logout</button>
+      </aside>
+
+      <main class="main-content">
+        <section id="dashboardView" class="view active">
+          <div class="topbar"><h1>Dashboard</h1></div>
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="label">Total Products</div>
+              <div class="value" id="totalProducts">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Total Orders</div>
+              <div class="value" id="totalOrders">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Total Revenue</div>
+              <div class="value" id="totalRevenue">$0.00</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="productsView" class="view">
+          <div class="topbar">
+            <h1>Products</h1>
+            <button id="addProductBtn" class="btn">Add Product</button>
+          </div>
+          <p id="productsError" class="error"></p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Name</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th>Category</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="productsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="ordersView" class="view">
+          <div class="topbar"><h1>Orders</h1></div>
+          <p id="ordersError" class="error"></p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>User Email</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="productModal" class="modal">
+      <div class="modal-card">
+        <h2 id="modalTitle">Add Product</h2>
+        <form id="productForm">
+          <input type="hidden" id="productId" />
+          <label for="productName">Name</label>
+          <input id="productName" type="text" required />
+          <label for="productDescription">Description</label>
+          <input id="productDescription" type="text" required />
+          <label for="productPrice">Price</label>
+          <input id="productPrice" type="number" min="0" step="0.01" required />
+          <label for="productCategory">Category</label>
+          <input id="productCategory" type="text" required />
+          <label for="productImage">Image URL</label>
+          <input id="productImage" type="url" required />
+          <label for="productStock">Stock</label>
+          <input id="productStock" type="number" min="0" required />
+          <p id="modalError" class="error"></p>
+          <div class="actions">
+            <button class="btn" type="submit">Save</button>
+            <button class="btn btn-danger" type="button" id="cancelModalBtn">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+      if (getRole() !== "admin" || !getToken()) {
+        window.location.href = "login.html";
+      }
+
+      const navLinks = document.querySelectorAll(".nav-link[data-view]");
+      const views = document.querySelectorAll(".view");
+      const totalProductsEl = document.getElementById("totalProducts");
+      const totalOrdersEl = document.getElementById("totalOrders");
+      const totalRevenueEl = document.getElementById("totalRevenue");
+      const productsBody = document.getElementById("productsTableBody");
+      const ordersBody = document.getElementById("ordersTableBody");
+      const productsError = document.getElementById("productsError");
+      const ordersError = document.getElementById("ordersError");
+      const productModal = document.getElementById("productModal");
+      const productForm = document.getElementById("productForm");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalError = document.getElementById("modalError");
+
+      document.getElementById("logoutBtn").addEventListener("click", logout);
+      document.getElementById("addProductBtn").addEventListener("click", () => openModal());
+      document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+
+      navLinks.forEach((link) => {
+        link.addEventListener("click", () => {
+          navLinks.forEach((x) => x.classList.remove("active"));
+          link.classList.add("active");
+          views.forEach((view) => view.classList.remove("active"));
+          document.getElementById(link.dataset.view).classList.add("active");
+
+          if (link.dataset.view === "dashboardView") loadDashboard();
+          if (link.dataset.view === "productsView") loadProducts();
+          if (link.dataset.view === "ordersView") loadOrders();
+        });
+      });
+
+      function openModal(product) {
+        modalError.textContent = "";
+        if (product) {
+          modalTitle.textContent = "Edit Product";
+          document.getElementById("productId").value = product._id;
+          document.getElementById("productName").value = product.name;
+          document.getElementById("productDescription").value = product.description;
+          document.getElementById("productPrice").value = product.price;
+          document.getElementById("productCategory").value = product.category;
+          document.getElementById("productImage").value = product.image;
+          document.getElementById("productStock").value = product.stock;
+        } else {
+          modalTitle.textContent = "Add Product";
+          productForm.reset();
+          document.getElementById("productId").value = "";
+        }
+        productModal.classList.add("open");
+      }
+
+      function closeModal() {
+        productModal.classList.remove("open");
+      }
+
+      async function requestJson(url, options = {}) {
+        const res = await fetch(url, {
+          ...options,
+          headers: {
+            ...authHeaders(),
+            ...(options.headers || {}),
+          },
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Request failed");
+        return data;
+      }
+
+      async function loadDashboard() {
+        try {
+          const [products, orders] = await Promise.all([
+            requestJson(`${window.API_BASE}/api/products`),
+            requestJson(`${window.API_BASE}/api/orders/all`),
+          ]);
+          const revenue = orders
+            .filter((order) => order.paymentStatus === "paid")
+            .reduce((sum, order) => sum + Number(order.totalAmount || 0), 0);
+
+          totalProductsEl.textContent = products.length;
+          totalOrdersEl.textContent = orders.length;
+          totalRevenueEl.textContent = `$${revenue.toFixed(2)}`;
+        } catch (error) {
+          ordersError.textContent = error.message;
+        }
+      }
+
+      function renderProducts(products) {
+        productsBody.innerHTML = products
+          .map(
+            (product) => `
+              <tr>
+                <td><img class="table-image" src="${product.image}" alt="${product.name}" onerror="this.src='https://placehold.co/88x88?text=No+Image'" /></td>
+                <td>${product.name}</td>
+                <td>$${Number(product.price).toFixed(2)}</td>
+                <td>${product.stock}</td>
+                <td>${product.category}</td>
+                <td>
+                  <div class="actions">
+                    <button class="btn" data-action="edit" data-id="${product._id}">Edit</button>
+                    <button class="btn btn-danger" data-action="delete" data-id="${product._id}">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            `
+          )
+          .join("");
+      }
+
+      async function loadProducts() {
+        productsError.textContent = "";
+        try {
+          const products = await requestJson(`${window.API_BASE}/api/products`);
+          renderProducts(products);
+        } catch (error) {
+          productsError.textContent = error.message;
+        }
+      }
+
+      async function loadOrders() {
+        ordersError.textContent = "";
+        try {
+          const orders = await requestJson(`${window.API_BASE}/api/orders/all`);
+          ordersBody.innerHTML = orders
+            .map(
+              (order) => `
+                <tr>
+                  <td>${order._id}</td>
+                  <td>${(order.user && order.user.email) || "-"}</td>
+                  <td>$${Number(order.totalAmount).toFixed(2)}</td>
+                  <td><span class="badge ${order.paymentStatus === "paid" ? "paid" : "amber"}">${order.paymentStatus}</span></td>
+                  <td>${new Date(order.createdAt).toLocaleString()}</td>
+                </tr>
+              `
+            )
+            .join("");
+        } catch (error) {
+          ordersError.textContent = error.message;
+        }
+      }
+
+      productsBody.addEventListener("click", async (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLButtonElement)) return;
+
+        const id = target.dataset.id;
+        const action = target.dataset.action;
+        if (!id || !action) return;
+
+        if (action === "edit") {
+          try {
+            const product = await requestJson(`${window.API_BASE}/api/products/${id}`);
+            openModal(product);
+          } catch (error) {
+            productsError.textContent = error.message;
+          }
+        }
+
+        if (action === "delete") {
+          if (!window.confirm("Delete this product?")) return;
+          try {
+            await requestJson(`${window.API_BASE}/api/products/${id}`, { method: "DELETE" });
+            await loadProducts();
+            await loadDashboard();
+          } catch (error) {
+            productsError.textContent = error.message;
+          }
+        }
+      });
+
+      productForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        modalError.textContent = "";
+
+        const id = document.getElementById("productId").value;
+        const payload = {
+          name: document.getElementById("productName").value.trim(),
+          description: document.getElementById("productDescription").value.trim(),
+          price: Number(document.getElementById("productPrice").value),
+          category: document.getElementById("productCategory").value.trim(),
+          image: document.getElementById("productImage").value.trim(),
+          stock: Number(document.getElementById("productStock").value),
+        };
+
+        try {
+          if (id) {
+            await requestJson(`${window.API_BASE}/api/products/${id}`, {
+              method: "PUT",
+              body: JSON.stringify(payload),
+            });
+          } else {
+            await requestJson(`${window.API_BASE}/api/products`, {
+              method: "POST",
+              body: JSON.stringify(payload),
+            });
+          }
+
+          closeModal();
+          await loadProducts();
+          await loadDashboard();
+        } catch (error) {
+          modalError.textContent = error.message;
+        }
+      });
+
+      window.addEventListener("click", (event) => {
+        if (event.target === productModal) closeModal();
+      });
+
+      loadDashboard();
+    </script>
+  </body>
+</html>
