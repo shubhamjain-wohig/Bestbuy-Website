@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>My Orders | Best Buy</title>
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   </head>
   <body>
     <div class="site-shell">
@@ -14,19 +15,32 @@
           <span>Best Buy</span>
         </div>
         <div class="actions">
-          <button class="btn btn-outline" type="button" onclick="window.location.href='index.html'">Shop</button>
-          <button class="btn btn-outline" type="button" onclick="navigateWithTransition('cart.html')">Cart</button>
+          <button class="btn btn-primary" type="button" onclick="window.location.href='index.html'">
+            <i class="fas fa-shopping-bag"></i>
+            Shop Now
+          </button>
+          <button class="btn btn-outline" type="button" onclick="navigateWithTransition('cart.html')">
+            <i class="fas fa-shopping-cart"></i>
+            Cart
+          </button>
         </div>
       </header>
-      <div class="card wide commerce-panel orders-panel">
+
+      <div class="commerce-panel orders-panel">
         <div class="panel-head">
-          <h1>My Orders</h1>
-          <p id="successMsg" class="muted"></p>
+          <h1><i class="fas fa-box-open" style="margin-right: 12px;"></i>My Orders</h1>
+          <p id="successMsg"></p>
         </div>
         <div class="chip-row orders-chip-row">
-          <button type="button" class="chip active" data-filter="all">All</button>
-          <button type="button" class="chip" data-filter="paid">Paid</button>
-          <button type="button" class="chip" data-filter="pending">Pending</button>
+          <button type="button" class="chip active" data-filter="all">
+            <i class="fas fa-list" style="margin-right: 6px;"></i>All
+          </button>
+          <button type="button" class="chip" data-filter="paid">
+            <i class="fas fa-check-circle" style="margin-right: 6px;"></i>Paid
+          </button>
+          <button type="button" class="chip" data-filter="pending">
+            <i class="fas fa-clock" style="margin-right: 6px;"></i>Pending
+          </button>
         </div>
         <p id="error" class="error"></p>
         <div id="ordersContainer"></div>
@@ -48,21 +62,33 @@
       const search = new URLSearchParams(window.location.search);
 
       if (search.get("success") === "1") {
-        successMsg.textContent = "Payment successful. Your order has been placed.";
+        successMsg.innerHTML = '<span style="color: var(--success);"><i class="fas fa-check-circle"></i> Payment successful! Your order has been placed.</span>';
       }
 
       function formatDate(value) {
-        return new Date(value).toLocaleString();
+        return new Date(value).toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
       }
 
       function renderOrders(orders) {
         if (!orders.length) {
-          ordersContainer.innerHTML = "<p class='muted'>No orders found.</p>";
+          ordersContainer.innerHTML = `
+            <div style="text-align: center; padding: 60px 20px;">
+              <i class="fas fa-box-open" style="font-size: 4rem; color: var(--muted); margin-bottom: 20px;"></i>
+              <p class="muted" style="font-size: 1.1rem;">No orders found</p>
+              <p class="muted">Start shopping to see your orders here</p>
+            </div>
+          `;
           return;
         }
 
         ordersContainer.innerHTML = orders
-          .map((order) => {
+          .map((order, index) => {
             const itemsHtml = (order.items || [])
               .map((item) => {
                 const name =
@@ -73,25 +99,25 @@
                 return `
                   <li>
                     <div class="line-item">
-                      <img class="thumb" src="${image}" alt="${name}" onerror="this.src='https://placehold.co/100x100?text=No+Image'" />
-                      <span>${name} x ${item.quantity}</span>
+                      <img class="thumb" src="${image}" alt="${name}" onerror="this.src='https://placehold.co/100x100/f1f5f9/94a3b8?text=No+Image'" />
+                      <span>${name} <span style="color: var(--muted);">x ${item.quantity}</span></span>
                     </div>
-                    <span>$${(item.price * item.quantity).toFixed(2)}</span>
+                    <span style="font-weight: 600;">$${(item.price * item.quantity).toFixed(2)}</span>
                   </li>
                 `;
               })
               .join("");
 
             return `
-              <div class="order-card order-card-elevated">
-                <div class="total-row meta-row">
-                  <span>Order Date: ${formatDate(order.createdAt)}</span>
+              <div class="order-card order-card-elevated" style="animation-delay: ${index * 0.1}s;">
+                <div class="meta-row">
+                  <span><i class="fas fa-calendar-alt" style="margin-right: 8px;"></i>${formatDate(order.createdAt)}</span>
                   <span class="badge ${order.paymentStatus}">${order.paymentStatus}</span>
                 </div>
                 <ul class="list list-elevated">${itemsHtml}</ul>
                 <div class="total-row total-row-elevated">
-                  <span>Total</span>
-                  <strong>$${Number(order.totalAmount).toFixed(2)}</strong>
+                  <span><i class="fas fa-receipt" style="margin-right: 8px;"></i>Total</span>
+                  <strong style="font-size: 1.25rem;">$${Number(order.totalAmount).toFixed(2)}</strong>
                 </div>
               </div>
             `;

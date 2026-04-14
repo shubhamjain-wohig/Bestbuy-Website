@@ -5,52 +5,82 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Admin Dashboard | Best Buy</title>
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   </head>
   <body class="admin-body">
     <div class="admin-layout">
       <aside class="sidebar">
-        <h2>Best Buy Admin</h2>
-        <button class="nav-link active" data-view="dashboardView">Dashboard</button>
-        <button class="nav-link" data-view="productsView">Products</button>
-        <button class="nav-link" data-view="ordersView">Orders</button>
-        <button class="nav-link" id="logoutBtn">Logout</button>
+        <h2>
+          <i class="fas fa-cog"></i> Admin Panel
+        </h2>
+        <button class="nav-link active" data-view="dashboardView">
+          <i class="fas fa-chart-line"></i> Dashboard
+        </button>
+        <button class="nav-link" data-view="productsView">
+          <i class="fas fa-box"></i> Products
+        </button>
+        <button class="nav-link" data-view="ordersView">
+          <i class="fas fa-shopping-cart"></i> Orders
+        </button>
+        <button class="nav-link" id="logoutBtn" style="margin-top: auto;">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
       </aside>
 
       <main class="main-content">
         <section id="dashboardView" class="view active">
-          <div class="topbar"><h1>Dashboard</h1></div>
+          <div class="topbar">
+            <h1>
+              <i class="fas fa-tachometer-alt" style="margin-right: 12px;"></i>Dashboard
+            </h1>
+            <p>Welcome back! Here's an overview of your store</p>
+          </div>
           <div class="stat-grid">
-            <div class="stat-card">
-              <div class="label">Total Products</div>
+            <div class="stat-card" style="animation-delay: 0s;">
+              <div class="label">
+                <i class="fas fa-box" style="margin-right: 8px;"></i>Total Products
+              </div>
               <div class="value" id="totalProducts">0</div>
             </div>
-            <div class="stat-card">
-              <div class="label">Total Orders</div>
+            <div class="stat-card" style="animation-delay: 0.1s;">
+              <div class="label">
+                <i class="fas fa-shopping-bag" style="margin-right: 8px;"></i>Total Orders
+              </div>
               <div class="value" id="totalOrders">0</div>
             </div>
-            <div class="stat-card">
-              <div class="label">Total Revenue</div>
+            <div class="stat-card" style="animation-delay: 0.2s;">
+              <div class="label">
+                <i class="fas fa-dollar-sign" style="margin-right: 8px;"></i>Total Revenue
+              </div>
               <div class="value" id="totalRevenue">$0.00</div>
             </div>
           </div>
         </section>
 
         <section id="productsView" class="view">
-          <div class="topbar">
-            <h1>Products</h1>
-            <button id="addProductBtn" class="btn">Add Product</button>
+          <div class="topbar" style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <h1>
+                <i class="fas fa-box-open" style="margin-right: 12px;"></i>Products
+              </h1>
+              <p>Manage your product inventory</p>
+            </div>
+            <button id="addProductBtn" class="btn btn-primary">
+              <i class="fas fa-plus"></i>
+              Add Product
+            </button>
           </div>
           <p id="productsError" class="error"></p>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Image</th>
-                  <th>Name</th>
-                  <th>Price</th>
-                  <th>Stock</th>
-                  <th>Category</th>
-                  <th>Actions</th>
+                  <th><i class="fas fa-image"></i> Image</th>
+                  <th><i class="fas fa-tag"></i> Name</th>
+                  <th><i class="fas fa-dollar-sign"></i> Price</th>
+                  <th><i class="fas fa-cubes"></i> Stock</th>
+                  <th><i class="fas fa-folder"></i> Category</th>
+                  <th><i class="fas fa-cog"></i> Actions</th>
                 </tr>
               </thead>
               <tbody id="productsTableBody"></tbody>
@@ -59,17 +89,22 @@
         </section>
 
         <section id="ordersView" class="view">
-          <div class="topbar"><h1>Orders</h1></div>
+          <div class="topbar">
+            <h1>
+              <i class="fas fa-shopping-cart" style="margin-right: 12px;"></i>Orders
+            </h1>
+            <p>View and manage customer orders</p>
+          </div>
           <p id="ordersError" class="error"></p>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Order ID</th>
-                  <th>User Email</th>
-                  <th>Total</th>
-                  <th>Status</th>
-                  <th>Date</th>
+                  <th><i class="fas fa-hashtag"></i> Order ID</th>
+                  <th><i class="fas fa-user"></i> User Email</th>
+                  <th><i class="fas fa-dollar-sign"></i> Total</th>
+                  <th><i class="fas fa-info-circle"></i> Status</th>
+                  <th><i class="fas fa-calendar"></i> Date</th>
                 </tr>
               </thead>
               <tbody id="ordersTableBody"></tbody>
@@ -81,25 +116,57 @@
 
     <div id="productModal" class="modal">
       <div class="modal-card">
-        <h2 id="modalTitle">Add Product</h2>
+        <h2 id="modalTitle">
+          <i class="fas fa-plus-circle" style="margin-right: 10px;"></i>Add Product
+        </h2>
         <form id="productForm">
           <input type="hidden" id="productId" />
-          <label for="productName">Name</label>
-          <input id="productName" type="text" required />
-          <label for="productDescription">Description</label>
-          <input id="productDescription" type="text" required />
-          <label for="productPrice">Price</label>
-          <input id="productPrice" type="number" min="0" step="0.01" required />
-          <label for="productCategory">Category</label>
-          <input id="productCategory" type="text" required />
-          <label for="productImage">Image URL</label>
-          <input id="productImage" type="url" required />
-          <label for="productStock">Stock</label>
-          <input id="productStock" type="number" min="0" required />
+          <div class="form-group">
+            <label for="productName">
+              <i class="fas fa-tag" style="margin-right: 6px;"></i>Name
+            </label>
+            <input id="productName" type="text" placeholder="Product name" required />
+          </div>
+          <div class="form-group">
+            <label for="productDescription">
+              <i class="fas fa-align-left" style="margin-right: 6px;"></i>Description
+            </label>
+            <input id="productDescription" type="text" placeholder="Product description" required />
+          </div>
+          <div class="form-group">
+            <label for="productPrice">
+              <i class="fas fa-dollar-sign" style="margin-right: 6px;"></i>Price
+            </label>
+            <input id="productPrice" type="number" min="0" step="0.01" placeholder="0.00" required />
+          </div>
+          <div class="form-group">
+            <label for="productCategory">
+              <i class="fas fa-folder" style="margin-right: 6px;"></i>Category
+            </label>
+            <input id="productCategory" type="text" placeholder="Category name" required />
+          </div>
+          <div class="form-group">
+            <label for="productImage">
+              <i class="fas fa-image" style="margin-right: 6px;"></i>Image URL
+            </label>
+            <input id="productImage" type="url" placeholder="https://example.com/image.jpg" required />
+          </div>
+          <div class="form-group">
+            <label for="productStock">
+              <i class="fas fa-cubes" style="margin-right: 6px;"></i>Stock
+            </label>
+            <input id="productStock" type="number" min="0" placeholder="0" required />
+          </div>
           <p id="modalError" class="error"></p>
-          <div class="actions">
-            <button class="btn" type="submit">Save</button>
-            <button class="btn btn-danger" type="button" id="cancelModalBtn">Cancel</button>
+          <div class="actions" style="margin-top: 24px;">
+            <button class="btn btn-primary" type="submit" id="saveBtn">
+              <i class="fas fa-save"></i>
+              Save Product
+            </button>
+            <button class="btn btn-outline" type="button" id="cancelModalBtn">
+              <i class="fas fa-times"></i>
+              Cancel
+            </button>
           </div>
         </form>
       </div>
@@ -126,6 +193,7 @@
       const productForm = document.getElementById("productForm");
       const modalTitle = document.getElementById("modalTitle");
       const modalError = document.getElementById("modalError");
+      const saveBtn = document.getElementById("saveBtn");
 
       document.getElementById("logoutBtn").addEventListener("click", logout);
       document.getElementById("addProductBtn").addEventListener("click", () => openModal());
@@ -145,9 +213,10 @@
       });
 
       function openModal(product) {
+        modalError.style.display = "none";
         modalError.textContent = "";
         if (product) {
-          modalTitle.textContent = "Edit Product";
+          modalTitle.innerHTML = '<i class="fas fa-edit" style="margin-right: 10px;"></i>Edit Product';
           document.getElementById("productId").value = product._id;
           document.getElementById("productName").value = product.name;
           document.getElementById("productDescription").value = product.description;
@@ -156,7 +225,7 @@
           document.getElementById("productImage").value = product.image;
           document.getElementById("productStock").value = product.stock;
         } else {
-          modalTitle.textContent = "Add Product";
+          modalTitle.innerHTML = '<i class="fas fa-plus-circle" style="margin-right: 10px;"></i>Add Product';
           productForm.reset();
           document.getElementById("productId").value = "";
         }
@@ -203,15 +272,24 @@
           .map(
             (product) => `
               <tr>
-                <td><img class="table-image" src="${product.image}" alt="${product.name}" onerror="this.src='https://placehold.co/88x88?text=No+Image'" /></td>
-                <td>${product.name}</td>
-                <td>$${Number(product.price).toFixed(2)}</td>
-                <td>${product.stock}</td>
-                <td>${product.category}</td>
+                <td><img class="table-image" src="${product.image}" alt="${product.name}" onerror="this.src='https://placehold.co/88x88/f1f5f9/94a3b8?text=No+Image'" /></td>
+                <td style="font-weight: 600;">${product.name}</td>
+                <td style="color: var(--primary); font-weight: 700;">$${Number(product.price).toFixed(2)}</td>
                 <td>
-                  <div class="actions">
-                    <button class="btn" data-action="edit" data-id="${product._id}">Edit</button>
-                    <button class="btn btn-danger" data-action="delete" data-id="${product._id}">Delete</button>
+                  <span style="display: inline-flex; align-items: center; gap: 6px;">
+                    <span class="stock-indicator ${Number(product.stock) < 10 ? (Number(product.stock) < 5 ? 'out' : 'low') : ''}"></span>
+                    ${product.stock}
+                  </span>
+                </td>
+                <td><span class="chip">${product.category}</span></td>
+                <td>
+                  <div class="table-actions">
+                    <button class="btn btn-sm btn-primary" data-action="edit" data-id="${product._id}">
+                      <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger" data-action="delete" data-id="${product._id}">
+                      <i class="fas fa-trash"></i>
+                    </button>
                   </div>
                 </td>
               </tr>
@@ -238,11 +316,11 @@
             .map(
               (order) => `
                 <tr>
-                  <td>${order._id}</td>
+                  <td style="font-family: monospace; font-size: 0.85rem;">${order._id.substring(0, 12)}...</td>
                   <td>${(order.user && order.user.email) || "-"}</td>
-                  <td>$${Number(order.totalAmount).toFixed(2)}</td>
+                  <td style="color: var(--primary); font-weight: 700;">$${Number(order.totalAmount).toFixed(2)}</td>
                   <td><span class="badge ${order.paymentStatus === "paid" ? "paid" : "amber"}">${order.paymentStatus}</span></td>
-                  <td>${new Date(order.createdAt).toLocaleString()}</td>
+                  <td style="color: var(--text-secondary);">${new Date(order.createdAt).toLocaleDateString()}</td>
                 </tr>
               `
             )
@@ -270,7 +348,7 @@
         }
 
         if (action === "delete") {
-          if (!window.confirm("Delete this product?")) return;
+          if (!window.confirm("Are you sure you want to delete this product?")) return;
           try {
             await requestJson(`${window.API_BASE}/api/products/${id}`, { method: "DELETE" });
             await loadProducts();
@@ -283,7 +361,10 @@
 
       productForm.addEventListener("submit", async (event) => {
         event.preventDefault();
+        modalError.style.display = "none";
         modalError.textContent = "";
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<span class="loading-spinner"></span> Saving...';
 
         const id = document.getElementById("productId").value;
         const payload = {
@@ -311,8 +392,13 @@
           closeModal();
           await loadProducts();
           await loadDashboard();
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = '<i class="fas fa-save"></i> Save Product';
         } catch (error) {
           modalError.textContent = error.message;
+          modalError.style.display = "block";
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = '<i class="fas fa-save"></i> Save Product';
         }
       });
 

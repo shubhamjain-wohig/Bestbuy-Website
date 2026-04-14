@@ -3,8 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Best Buy | Products</title>
+    <title>Best Buy | Shop Premium Products</title>
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   </head>
   <body>
     <div class="site-shell">
@@ -14,24 +15,53 @@
           <span>Best Buy</span>
         </div>
         <div class="actions">
-          <button class="btn btn-outline" id="cartBtn" type="button">Cart <span id="cartCount" class="cart-badge">0</span></button>
-          <button class="btn btn-outline" id="ordersBtn" type="button">My Orders</button>
-          <button class="btn btn-danger" id="logoutBtn" type="button">Logout</button>
+          <button class="btn btn-outline" id="cartBtn" type="button">
+            <i class="fas fa-shopping-cart"></i>
+            Cart <span id="cartCount" class="cart-badge">0</span>
+          </button>
+          <button class="btn btn-outline" id="ordersBtn" type="button">
+            <i class="fas fa-box"></i>
+            My Orders
+          </button>
+          <button class="btn btn-danger" id="logoutBtn" type="button">
+            <i class="fas fa-sign-out-alt"></i>
+            Logout
+          </button>
         </div>
       </header>
+
+      <section class="hero-section">
+        <div class="hero-content">
+          <span class="hero-badge">
+            <i class="fas fa-bolt"></i>
+            Free Shipping on Orders $50+
+          </span>
+          <h2 class="hero-title">Discover Amazing Products</h2>
+          <p class="hero-description">
+            Curated tech picks with secure checkout. Shop the latest electronics, gadgets, and accessories from top brands.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-lg" id="startShoppingBtn" type="button">
+              <i class="fas fa-rocket"></i>
+              Start Shopping
+            </button>
+            <button class="btn btn-outline btn-lg" type="button" onclick="document.getElementById('searchInput').focus()">
+              <i class="fas fa-search"></i>
+              Browse Catalog
+            </button>
+          </div>
+        </div>
+      </section>
+
       <div class="topbar">
         <h1>Featured Products</h1>
-        <p class="muted">Curated tech picks with secure checkout.</p>
+        <p>Explore our curated collection of premium products</p>
       </div>
-      <section class="meet-greet">
-        <div>
-          <h3>Hey there, welcome to Best Buy 👋</h3>
-          <p>Great to have you here. Discover cool picks, add your favorites to cart, and enjoy a smooth shopping experience.</p>
-        </div>
-        <button class="btn btn-outline" type="button" id="startShoppingBtn">Start Shopping</button>
-      </section>
+
       <div class="catalog-controls">
-        <input id="searchInput" type="text" placeholder="Search by name..." />
+        <div class="search-box">
+          <input id="searchInput" type="text" placeholder="Search products..." />
+        </div>
         <select id="categoryFilter">
           <option value="all">All Categories</option>
         </select>
@@ -42,6 +72,7 @@
           <option value="nameAsc">Name: A to Z</option>
         </select>
       </div>
+
       <p id="resultMeta" class="result-meta"></p>
       <p id="error" class="error"></p>
       <div id="productsGrid" class="products-grid"></div>
@@ -87,7 +118,7 @@
         cartCount.textContent = count;
       }
 
-      function showToast(message) {
+      function showToast(message, type = "success") {
         let toast = document.getElementById("toast");
         if (!toast) {
           toast = document.createElement("div");
@@ -96,8 +127,9 @@
           document.body.appendChild(toast);
         }
         toast.textContent = message;
+        toast.className = `toast ${type}`;
         toast.classList.add("show");
-        setTimeout(() => toast.classList.remove("show"), 1400);
+        setTimeout(() => toast.classList.remove("show"), 2500);
       }
 
       function addToCart(product) {
@@ -106,7 +138,7 @@
         const currentQty = existing ? existing.quantity : 0;
 
         if (currentQty + 1 > Number(product.stock || 0)) {
-          showToast("Not enough stock");
+          showToast("Not enough stock available", "error");
           return;
         }
 
@@ -123,36 +155,55 @@
         }
         setCart(cart);
         updateCartCount();
-        showToast("Added to cart");
+        showToast("Added to cart!");
+      }
+
+      function getStockClass(stock) {
+        const s = Number(stock);
+        if (s === 0) return "out";
+        if (s < 10) return "low";
+        return "";
       }
 
       function renderProducts(products) {
         if (!products.length) {
-          productsGrid.innerHTML = "<p class='muted'>No products found.</p>";
+          productsGrid.innerHTML = `
+            <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px;">
+              <i class="fas fa-search" style="font-size: 3rem; color: var(--muted); margin-bottom: 16px;"></i>
+              <p class="muted" style="font-size: 1.1rem;">No products found matching your criteria.</p>
+            </div>
+          `;
           resultMeta.textContent = "0 products found";
           return;
         }
-        resultMeta.textContent = `${products.length} products found`;
+        resultMeta.textContent = `${products.length} product${products.length !== 1 ? 's' : ''} found`;
 
         productsGrid.innerHTML = products
           .map(
             (product) => `
               <article class="product-card">
                 <div class="product-image-wrap">
-                  <img class="product-image" src="${product.image}" alt="${product.name}" onerror="this.src='https://placehold.co/600x450?text=No+Image'" />
+                  <img class="product-image" src="${product.image}" alt="${product.name}" onerror="this.src='https://placehold.co/600x450/f1f5f9/94a3b8?text=No+Image'" />
+                  <div class="product-overlay">
+                    <button class="btn btn-primary quick-view-btn" data-add="${product._id}">
+                      <i class="fas fa-cart-plus"></i>
+                      Add to Cart
+                    </button>
+                  </div>
                 </div>
                 <div class="product-content">
-                  <div class="total-row">
-                    <strong>${product.name}</strong>
-                    <span class="price">$${Number(product.price).toFixed(2)}</span>
-                  </div>
-                  <p class="muted">${product.category}</p>
-                  <p>${product.description}</p>
-                  <div class="total-row">
-                    <span>Stock: ${product.stock}</span>
-                    <button class="btn" data-add="${product._id}" ${
-                      Number(product.stock) <= 0 ? "disabled" : ""
-                    }>${Number(product.stock) <= 0 ? "Out of Stock" : "Add to Cart"}</button>
+                  <span class="product-category">
+                    <i class="fas fa-tag"></i>
+                    ${product.category}
+                  </span>
+                  <h3 class="product-name">${product.name}</h3>
+                  <p class="product-description">${product.description}</p>
+                  <div class="product-footer">
+                    <span class="product-price">$${Number(product.price).toFixed(2)}</span>
+                    <div class="product-stock">
+                      <span class="stock-indicator ${getStockClass(product.stock)}"></span>
+                      ${Number(product.stock) <= 0 ? 'Out of Stock' : `${product.stock} in stock`}
+                    </div>
                   </div>
                 </div>
               </article>
@@ -163,7 +214,7 @@
 
       function populateCategories(products) {
         const categories = Array.from(new Set(products.map((p) => p.category).filter(Boolean)));
-        categoryFilter.innerHTML = `<option value="all">All Categories</option>${categories
+        categoryFilter.innerHTML = `<option value="all"><i class="fas fa-th"></i> All Categories</option>${categories
           .map((category) => `<option value="${category}">${category}</option>`)
           .join("")}`;
       }
@@ -175,7 +226,7 @@
 
         let filtered = [...window.__products];
         if (query) {
-          filtered = filtered.filter((p) => p.name.toLowerCase().includes(query));
+          filtered = filtered.filter((p) => p.name.toLowerCase().includes(query) || p.description.toLowerCase().includes(query));
         }
         if (category !== "all") {
           filtered = filtered.filter((p) => p.category === category);

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Checkout | Best Buy</title>
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   </head>
   <body>
     <div class="site-shell">
@@ -14,26 +15,46 @@
           <span>Best Buy</span>
         </div>
         <div class="actions">
-          <button class="btn btn-outline" type="button" onclick="navigateWithTransition('cart.html')">Back to Cart</button>
+          <button class="btn btn-outline" type="button" onclick="navigateWithTransition('cart.html')">
+            <i class="fas fa-arrow-left"></i>
+            Back to Cart
+          </button>
         </div>
       </header>
-      <div class="card wide commerce-panel checkout-panel">
+
+      <div class="commerce-panel checkout-panel">
         <div class="panel-head">
-          <h1>Secure Checkout</h1>
-          <p class="muted">Test card: 4242 4242 4242 4242 (any future date, any CVC).</p>
+          <h1><i class="fas fa-shield-alt" style="margin-right: 12px;"></i>Secure Checkout</h1>
+          <p>Complete your purchase securely</p>
         </div>
 
-        <h2 class="section-title">Order Summary</h2>
+        <h2 class="section-title">
+          <i class="fas fa-shopping-bag" style="margin-right: 8px;"></i>Order Summary
+        </h2>
         <ul id="cartList" class="list list-elevated"></ul>
         <div class="total-row total-row-elevated">
-          <span>Total</span>
-          <span id="cartTotal">$0.00</span>
+          <span><i class="fas fa-credit-card" style="margin-right: 8px;"></i>Total</span>
+          <span id="cartTotal" style="font-size: 1.5rem;">$0.00</span>
         </div>
 
-        <h2 class="section-title">Payment Details</h2>
-        <div id="card-element"></div>
+        <h2 class="section-title">
+          <i class="fas fa-lock" style="margin-right: 8px;"></i>Payment Details
+        </h2>
+        <div style="margin-bottom: 12px;">
+          <label style="display: block; margin-bottom: 8px; font-weight: 600;">
+            <i class="fas fa-credit-card" style="margin-right: 6px;"></i>Card Information
+          </label>
+          <div id="card-element"></div>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 16px;">
+          <i class="fas fa-info-circle" style="margin-right: 6px;"></i>
+          Test card: 4242 4242 4242 4242 (any future date, any CVC)
+        </p>
         <p id="error" class="error"></p>
-        <button id="payBtn" class="btn checkout-cta" type="button">Pay Now</button>
+        <button id="payBtn" class="btn btn-primary btn-lg checkout-cta" type="button">
+          <i class="fas fa-lock"></i>
+          Pay Now
+        </button>
       </div>
     </div>
 
@@ -54,7 +75,21 @@
 
       const stripe = Stripe(window.STRIPE_PK);
       const elements = stripe.elements();
-      const cardElement = elements.create("card");
+      const cardElement = elements.create("card", {
+        style: {
+          base: {
+            fontSize: '16px',
+            color: '#0f172a',
+            fontFamily: 'Inter, sans-serif',
+            '::placeholder': {
+              color: '#94a3b8',
+            },
+          },
+          invalid: {
+            color: '#ef4444',
+          },
+        },
+      });
       cardElement.mount("#card-element");
 
       function renderCart() {
@@ -75,10 +110,10 @@
           const li = document.createElement("li");
           li.innerHTML = `
             <div class="line-item">
-              <img class="thumb" src="${item.image || "https://placehold.co/100x100?text=No+Image"}" alt="${item.name || "Product"}" onerror="this.src='https://placehold.co/100x100?text=No+Image'" />
-              <span>${item.name || "Product"} x ${qty}</span>
+              <img class="thumb" src="${item.image || "https://placehold.co/100x100?text=No+Image"}" alt="${item.name || "Product"}" onerror="this.src='https://placehold.co/100x100/f1f5f9/94a3b8?text=No+Image'" />
+              <span>${item.name || "Product"} <span style="color: var(--muted);">x ${qty}</span></span>
             </div>
-            <strong>$${(price * qty).toFixed(2)}</strong>
+            <strong style="font-size: 1.1rem;">$${(price * qty).toFixed(2)}</strong>
           `;
           cartList.appendChild(li);
         });
@@ -91,6 +126,9 @@
 
       payBtn.addEventListener("click", async () => {
         errorEl.textContent = "";
+        payBtn.disabled = true;
+        payBtn.innerHTML = '<span class="loading-spinner"></span> Processing...';
+
         if (!cart.length) return;
 
         try {
@@ -141,16 +179,19 @@
           overlay.innerHTML = `
             <div class="payment-success-card">
               <div class="success-check">✓</div>
-              <h3>Payment Successful</h3>
-              <p>Your order has been placed. Redirecting to orders...</p>
+              <h3>Payment Successful!</h3>
+              <p>Your order has been placed successfully.</p>
+              <p style="margin-top: 12px; font-size: 0.9rem; color: var(--muted);">Redirecting to orders...</p>
             </div>
           `;
           document.body.appendChild(overlay);
           setTimeout(() => {
             navigateWithTransition("orders.html?success=1");
-          }, 1200);
+          }, 2000);
         } catch (error) {
           errorEl.textContent = error.message;
+          payBtn.disabled = false;
+          payBtn.innerHTML = '<i class="fas fa-lock"></i> Pay Now';
         }
       });
     </script>

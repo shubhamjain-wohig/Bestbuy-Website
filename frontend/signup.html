@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sign Up | Best Buy</title>
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   </head>
   <body class="auth-body">
     <div class="auth-layout">
@@ -15,39 +16,64 @@
         </div>
         <h2>Create your account</h2>
         <p class="auth-copy">
-          Welcome to Best Buy. Create your account and start exploring amazing products.
+          Join Best Buy today and start exploring amazing products. Create your account in seconds and unlock a world of shopping.
         </p>
         <ul class="auth-points">
-          <li>Personalized shopping journey</li>
+          <li>Personalized shopping experience</li>
           <li>Save products and buy anytime</li>
           <li>Stay updated with your orders</li>
+          <li>Exclusive member discounts</li>
         </ul>
       </section>
 
       <section class="auth-form-panel">
         <div class="card">
-          <h1>Sign up</h1>
-          <p class="auth-subtitle">Create your account to start shopping in seconds.</p>
+          <h1 style="text-align: center; margin-bottom: 8px;">
+            <i class="fas fa-user-plus" style="font-size: 2.5rem; color: var(--primary); margin-bottom: 12px;"></i>
+            <br>Sign Up
+          </h1>
+          <p class="auth-subtitle">Create your account to start shopping in seconds</p>
           <form id="signupForm">
-            <label for="name">Name</label>
-            <input type="text" id="name" name="name" required />
+            <div class="form-group">
+              <label for="name">
+                <i class="fas fa-user" style="margin-right: 6px;"></i>Name
+              </label>
+              <input type="text" id="name" name="name" placeholder="John Doe" required />
+            </div>
 
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email" required />
+            <div class="form-group">
+              <label for="email">
+                <i class="fas fa-envelope" style="margin-right: 6px;"></i>Email
+              </label>
+              <input type="email" id="email" name="email" placeholder="you@example.com" required />
+            </div>
 
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" required />
+            <div class="form-group">
+              <label for="password">
+                <i class="fas fa-lock" style="margin-right: 6px;"></i>Password
+              </label>
+              <input type="password" id="password" name="password" placeholder="Create a strong password" required />
+            </div>
 
-            <label for="role">Role</label>
-            <select id="role" name="role" required>
-              <option value="user">User</option>
-              <option value="admin">Admin</option>
-            </select>
+            <div class="form-group">
+              <label for="role">
+                <i class="fas fa-users" style="margin-right: 6px;"></i>Account Type
+              </label>
+              <select id="role" name="role" required>
+                <option value="user">Customer</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
 
             <p id="error" class="error"></p>
-            <button type="submit">Create Account</button>
+            <button type="submit" id="submitBtn">
+              <i class="fas fa-user-plus"></i>
+              Create Account
+            </button>
           </form>
-          <p class="helper-link">Already have an account? <a href="login.html">Sign in</a></p>
+          <p class="helper-link">
+            Already have an account? <a href="login.html">Sign in</a>
+          </p>
         </div>
       </section>
     </div>
@@ -57,10 +83,14 @@
     <script>
       const form = document.getElementById("signupForm");
       const errorEl = document.getElementById("error");
+      const submitBtn = document.getElementById("submitBtn");
 
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
+        errorEl.style.display = "none";
         errorEl.textContent = "";
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="loading-spinner"></span> Creating account...';
 
         const name = document.getElementById("name").value.trim();
         const email = document.getElementById("email").value.trim();
@@ -79,9 +109,13 @@
             throw new Error(data.message || "Signup failed");
           }
 
+          submitBtn.innerHTML = '<i class="fas fa-check"></i> Account created!';
           window.location.href = "login.html";
         } catch (error) {
           errorEl.textContent = error.message;
+          errorEl.style.display = "block";
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i class="fas fa-user-plus"></i> Create Account';
         }
       });
     </script>

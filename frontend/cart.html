@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Cart | Best Buy</title>
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   </head>
   <body>
     <div class="site-shell">
@@ -14,21 +15,31 @@
           <span>Best Buy</span>
         </div>
         <div class="actions">
-          <button class="btn btn-outline" id="backBtn" type="button">Continue Shopping</button>
-          <button class="btn btn-danger" id="clearBtn" type="button">Clear Cart</button>
+          <button class="btn btn-outline" id="backBtn" type="button">
+            <i class="fas fa-arrow-left"></i>
+            Continue Shopping
+          </button>
+          <button class="btn btn-danger" id="clearBtn" type="button">
+            <i class="fas fa-trash"></i>
+            Clear Cart
+          </button>
         </div>
       </header>
-      <div class="card wide commerce-panel cart-panel">
+
+      <div class="commerce-panel cart-panel">
         <div class="panel-head">
-          <h1>Your Cart</h1>
-          <p class="muted">Review your items and continue to checkout.</p>
+          <h1><i class="fas fa-shopping-cart" style="margin-right: 12px;"></i>Your Cart</h1>
+          <p>Review your items and proceed to checkout</p>
         </div>
         <ul id="cartList" class="list list-elevated"></ul>
         <div class="total-row total-row-elevated">
-          <span>Total</span>
+          <span><i class="fas fa-receipt" style="margin-right: 8px;"></i>Total</span>
           <strong id="cartTotal">$0.00</strong>
         </div>
-        <button id="checkoutBtn" class="btn checkout-cta" type="button">Proceed to Checkout</button>
+        <button id="checkoutBtn" class="btn btn-primary btn-lg checkout-cta" type="button">
+          <i class="fas fa-lock"></i>
+          Proceed to Checkout
+        </button>
       </div>
     </div>
 
@@ -73,10 +84,30 @@
         }
       }
 
+      function showToast(message, type = "success") {
+        let toast = document.getElementById("toast");
+        if (!toast) {
+          toast = document.createElement("div");
+          toast.id = "toast";
+          toast.className = "toast";
+          document.body.appendChild(toast);
+        }
+        toast.textContent = message;
+        toast.className = `toast ${type}`;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2500);
+      }
+
       function renderCart() {
         const cart = JSON.parse(localStorage.getItem("cart") || "[]");
         if (!cart.length) {
-          cartList.innerHTML = "<li><span>Your cart is empty.</span></li>";
+          cartList.innerHTML = `
+            <li style="text-align: center; padding: 60px 20px;">
+              <i class="fas fa-shopping-cart" style="font-size: 4rem; color: var(--muted); margin-bottom: 20px;"></i>
+              <p class="muted" style="font-size: 1.1rem;">Your cart is empty</p>
+              <p class="muted">Start shopping to add items to your cart</p>
+            </li>
+          `;
           cartTotal.textContent = "$0.00";
           checkoutBtn.disabled = true;
           return;
@@ -84,7 +115,7 @@
 
         let total = 0;
         cartList.innerHTML = "";
-        cart.forEach((item) => {
+        cart.forEach((item, index) => {
           const availableStock = stockMap[item.product];
           const clampedQty =
             typeof availableStock === "number"
@@ -95,24 +126,32 @@
           const subtotal = Number(item.price) * Number(item.quantity);
           total += subtotal;
           const li = document.createElement("li");
+          li.style.animationDelay = `${index * 0.05}s`;
           li.innerHTML = `
             <div class="line-item">
-              <img class="thumb" src="${item.image || "https://placehold.co/100x100?text=No+Image"}" alt="${item.name}" onerror="this.src='https://placehold.co/100x100?text=No+Image'" />
+              <img class="thumb" src="${item.image || "https://placehold.co/100x100?text=No+Image"}" alt="${item.name}" onerror="this.src='https://placehold.co/100x100/f1f5f9/94a3b8?text=No+Image'" />
               <span>${item.name}</span>
             </div>
             <div class="line-actions">
               <div class="qty-controls">
-                <button class="qty-btn" type="button" data-dec="${item.product}">-</button>
+                <button class="qty-btn" type="button" data-dec="${item.product}">
+                  <i class="fas fa-minus"></i>
+                </button>
                 <span class="qty-value">${item.quantity}</span>
                 <button class="qty-btn" type="button" data-inc="${item.product}" ${
                   typeof availableStock === "number" && item.quantity >= availableStock
                     ? "disabled"
                     : ""
-                }>+</button>
+                }>
+                  <i class="fas fa-plus"></i>
+                </button>
               </div>
-              <button class="link-btn" type="button" data-remove="${item.product}">Remove</button>
+              <button class="link-btn" type="button" data-remove="${item.product}">
+                <i class="fas fa-trash"></i>
+                Remove
+              </button>
             </div>
-            <span>$${subtotal.toFixed(2)}</span>
+            <span style="font-weight: 700; font-size: 1.1rem;">$${subtotal.toFixed(2)}</span>
           `;
           cartList.appendChild(li);
         });
@@ -122,8 +161,8 @@
       }
 
       cartList.addEventListener("click", (event) => {
-        const target = event.target;
-        if (!(target instanceof HTMLButtonElement)) return;
+        const target = event.target.closest("button");
+        if (!target) return;
 
         const cart = JSON.parse(localStorage.getItem("cart") || "[]");
         const incId = target.dataset.inc;
@@ -146,6 +185,7 @@
         let nextCart = cart;
         if (removeId) {
           nextCart = cart.filter((x) => x.product !== removeId);
+          showToast("Item removed from cart", "error");
         }
 
         localStorage.setItem("cart", JSON.stringify(nextCart));
