@@ -76,6 +76,35 @@
       <p id="resultMeta" class="result-meta"></p>
       <p id="error" class="error"></p>
       <div id="productsGrid" class="products-grid"></div>
+
+      <div id="productModal" class="modal">
+        <div class="modal-card product-detail-modal">
+          <button class="modal-close" id="closeModal">&times;</button>
+          <div class="product-detail-content">
+            <div class="product-detail-image">
+              <img id="detailImage" src="" alt="" />
+            </div>
+            <div class="product-detail-info">
+              <span class="product-detail-category" id="detailCategory"></span>
+              <h2 class="product-detail-name" id="detailName"></h2>
+              <p class="product-detail-description" id="detailDescription"></p>
+              <div class="product-detail-price" id="detailPrice"></div>
+              <div class="product-detail-stock" id="detailStock"></div>
+              <div class="product-detail-actions">
+                <div class="qty-controls">
+                  <button class="qty-btn" id="qtyMinus">−</button>
+                  <span class="qty-value" id="qtyValue">1</span>
+                  <button class="qty-btn" id="qtyPlus">+</button>
+                </div>
+                <button class="btn btn-primary" id="addToCartBtn">
+                  <i class="fas fa-cart-plus"></i>
+                  Add to Cart
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <script src="js/config.js"></script>
@@ -181,15 +210,9 @@
         productsGrid.innerHTML = products
           .map(
             (product) => `
-              <article class="product-card">
+              <article class="product-card" data-product-id="${product._id}">
                 <div class="product-image-wrap">
                   <img class="product-image" src="${product.image}" alt="${product.name}" onerror="this.src='https://placehold.co/600x450/f1f5f9/94a3b8?text=No+Image'" />
-                  <div class="product-overlay">
-                    <button class="btn btn-primary quick-view-btn" data-add="${product._id}">
-                      <i class="fas fa-cart-plus"></i>
-                      Add to Cart
-                    </button>
-                  </div>
                 </div>
                 <div class="product-content">
                   <span class="product-category">
@@ -240,6 +263,14 @@
       }
 
       productsGrid.addEventListener("click", (event) => {
+        const card = event.target.closest(".product-card");
+        if (card) {
+          const productId = card.dataset.productId;
+          const product = window.__products.find((x) => x._id === productId);
+          if (product) openProductModal(product);
+          return;
+        }
+
         const target = event.target;
         if (!(target instanceof HTMLButtonElement)) return;
         const productId = target.dataset.add;
@@ -247,6 +278,91 @@
 
         const product = window.__products.find((x) => x._id === productId);
         if (product) addToCart(product);
+      });
+
+      const modal = document.getElementById("productModal");
+      const closeModal = document.getElementById("closeModal");
+      let currentDetailProduct = null;
+      let detailQty = 1;
+
+      function openProductModal(product) {
+        currentDetailProduct = product;
+        detailQty = 1;
+        document.getElementById("qtyValue").textContent = "1";
+
+        document.getElementById("detailImage").src = product.image;
+        document.getElementById("detailImage").onerror = function() { this.src = 'https://placehold.co/600x450/f1f5f9/94a3b8?text=No+Image'; };
+        document.getElementById("detailCategory").innerHTML = `<i class="fas fa-tag"></i> ${product.category}`;
+        document.getElementById("detailName").textContent = product.name;
+        document.getElementById("detailDescription").textContent = product.description;
+        document.getElementById("detailPrice").textContent = `$${Number(product.price).toFixed(2)}`;
+
+        const stock = Number(product.stock);
+        const stockClass = getStockClass(product.stock);
+        document.getElementById("detailStock").innerHTML = `
+          <span class="stock-indicator ${stockClass}"></span>
+          ${stock <= 0 ? 'Out of Stock' : `${stock} in stock`}
+        `;
+
+        document.getElementById("addToCartBtn").disabled = stock <= 0;
+        modal.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeProductModal() {
+        modal.classList.remove("open");
+        document.body.style.overflow = "";
+        currentDetailProduct = null;
+      }
+
+      closeModal.addEventListener("click", closeProductModal);
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeProductModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeProductModal();
+      });
+
+      document.getElementById("qtyMinus").addEventListener("click", () => {
+        if (detailQty > 1) {
+          detailQty--;
+          document.getElementById("qtyValue").textContent = detailQty;
+        }
+      });
+
+      document.getElementById("qtyPlus").addEventListener("click", () => {
+        if (currentDetailProduct && detailQty < Number(currentDetailProduct.stock)) {
+          detailQty++;
+          document.getElementById("qtyValue").textContent = detailQty;
+        }
+      });
+
+      document.getElementById("addToCartBtn").addEventListener("click", () => {
+        if (!currentDetailProduct) return;
+        const cart = getCart();
+        const existing = cart.find((item) => item.product === currentDetailProduct._id);
+        const currentQty = existing ? existing.quantity : 0;
+
+        if (currentQty + detailQty > Number(currentDetailProduct.stock || 0)) {
+          showToast("Not enough stock available", "error");
+          return;
+        }
+
+        if (existing) {
+          existing.quantity += detailQty;
+        } else {
+          cart.push({
+            product: currentDetailProduct._id,
+            name: currentDetailProduct.name,
+            price: currentDetailProduct.price,
+            image: currentDetailProduct.image,
+            quantity: detailQty,
+          });
+        }
+        setCart(cart);
+        updateCartCount();
+        showToast("Added to cart!");
+        closeProductModal();
       });
 
       async function loadProducts() {

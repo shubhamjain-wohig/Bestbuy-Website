@@ -140,9 +140,31 @@ const getAllOrders = asyncHandler(async (req, res) => {
   res.status(200).json(orders);
 });
 
+const updateOrderStatus = asyncHandler(async (req, res) => {
+  const { orderId } = req.params;
+  const { orderStatus } = req.body;
+
+  if (!["processing", "shipped", "delivered"].includes(orderStatus)) {
+    res.status(400);
+    throw new Error("Invalid order status");
+  }
+
+  const order = await Order.findById(orderId);
+  if (!order) {
+    res.status(404);
+    throw new Error("Order not found");
+  }
+
+  order.orderStatus = orderStatus;
+  await order.save();
+
+  res.status(200).json(order);
+});
+
 module.exports = {
   createOrder,
   confirmOrder,
   getUserOrders,
   getAllOrders,
+  updateOrderStatus,
 };

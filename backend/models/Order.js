@@ -43,6 +43,11 @@ const orderSchema = new mongoose.Schema(
       enum: ["pending", "paid"],
       default: "pending",
     },
+    orderStatus: {
+      type: String,
+      enum: ["processing", "shipped", "delivered"],
+      default: "processing",
+    },
     stripePaymentId: {
       type: String,
       trim: true,
